@@ -556,6 +556,42 @@
         .phase-title {
             font-size: 1.375rem;
             font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .phase-time {
+            font-size: 0.8125rem;
+            opacity: 0.9;
+        }
+
+        .phase-timeline {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .phase-step {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.625rem;
+            font-weight: 600;
+            opacity: 0.7;
+        }
+
+        .phase-step.active {
+            opacity: 1;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.25rem 0.5rem;
+            border-radius: 1rem;
+        }
+
+        .phase-step .dot {
+            width: 0.375rem;
+            height: 0.375rem;
+            border-radius: 50%;
+            background: currentColor;
         }
 
         .q-area {
@@ -1174,6 +1210,40 @@
             margin-bottom: 1rem;
         }
 
+        .momentum-boost {
+            animation: boost-pulse 1s ease-in-out;
+        }
+
+        @keyframes boost-pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.03);
+            }
+        }
+
+        .band-note {
+            font-size: 0.6875rem;
+            margin-top: 0.25rem;
+            opacity: 0.8;
+        }
+
+        .phase-step.done {
+            opacity: 1;
+            color: #10B981;
+        }
+
+        .review-timeline {
+            margin-bottom: 1rem;
+            background: var(--surface-2);
+            padding: 0.5rem 0.75rem;
+            border-radius: var(--radius-sm);
+        }
+
         .band-label {
             font-size: 0.75rem;
             font-weight: 600;
@@ -1624,6 +1694,12 @@
             <div class="phase-header">
                 <div class="phase-badge"><i data-lucide="zap" style="width:0.875rem;height:0.875rem;"></i> Warm-up</div>
                 <h2 class="phase-title">Vocabulary Match</h2>
+                <p class="phase-time">3 minutes • 5 rapid-fire questions</p>
+                <div class="phase-timeline">
+                    <div class="phase-step active"><span class="dot"></span> Warm-up (3m)</div>
+                    <div class="phase-step"><span class="dot"></span> Core Task (10m)</div>
+                    <div class="phase-step"><span class="dot"></span> Review (2m)</div>
+                </div>
             </div>
             <div class="q-area">
                 <div class="q-progress" id="warmupProgress"></div>
@@ -1637,6 +1713,17 @@
 
         <!-- Module Sprint -->
         <div class="screen" id="module">
+            <div class="phase-header" id="coreHeader">
+                <div class="phase-badge"><i data-lucide="target" style="width:0.875rem;height:0.875rem;"></i> Core Task
+                </div>
+                <h2 class="phase-title" id="coreTitle">Listening Practice</h2>
+                <p class="phase-time">10 minutes • Module-specific task</p>
+                <div class="phase-timeline">
+                    <div class="phase-step"><span class="dot"></span> Warm-up (3m)</div>
+                    <div class="phase-step active"><span class="dot"></span> Core Task (10m)</div>
+                    <div class="phase-step"><span class="dot"></span> Review (2m)</div>
+                </div>
+            </div>
             <div class="m-tabs">
                 <button class="m-tab active" data-m="listening">🎧 Listening</button>
                 <button class="m-tab" data-m="reading">📖 Reading</button>
@@ -1721,6 +1808,11 @@
         <!-- Result -->
         <div class="result-overlay" id="result">
             <div class="result-box">
+                <div class="phase-timeline review-timeline">
+                    <div class="phase-step done"><span class="dot"></span> Warm-up ✓</div>
+                    <div class="phase-step done"><span class="dot"></span> Core Task ✓</div>
+                    <div class="phase-step active"><span class="dot"></span> Review</div>
+                </div>
                 <div class="result-icon"><i data-lucide="trophy" style="width:2rem;height:2rem;color:white;"></i></div>
                 <h2 class="result-title">Sprint Complete! 🎉</h2>
                 <p class="result-desc">Amazing work on today's practice!</p>
@@ -1734,9 +1826,10 @@
                         <div class="r-stat-value" id="finalTime">14:32</div>
                     </div>
                 </div>
-                <div class="band-box">
-                    <div class="band-label">Band Score Momentum</div>
-                    <div class="band-value">+0.1</div>
+                <div class="band-box momentum-boost">
+                    <div class="band-label">🚀 Momentum Boost</div>
+                    <div class="band-value">+0.1 Band Score</div>
+                    <p class="band-note">Keep your streak going!</p>
                 </div>
                 <div class="next-box" id="nextBox">Tomorrow: <strong>📖 Reading</strong></div>
                 <button class="finish-btn" onclick="finish()">Continue</button>
@@ -1879,6 +1972,7 @@
         function startModulePractice(mod) {
             isDailySprint = false; // Free practice doesn't count for streak
             todayMod = mod; // Override today's module
+            document.getElementById('coreTitle').textContent = modules[mod].name + ' Practice';
             showScreen('module');
             document.querySelector('.m-tabs').style.display = 'none';
             document.querySelectorAll('.m-panel').forEach(p => p.classList.remove('active'));
@@ -1901,6 +1995,7 @@
             ).join('');
 
             if (warmupIdx >= warmupQs.length) {
+                document.getElementById('coreTitle').textContent = modules[todayMod].name + ' Practice';
                 showScreen('module');
                 document.querySelector('.m-tabs').style.display = 'none';
                 document.querySelectorAll('.m-panel').forEach(p => p.classList.remove('active'));
